@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Date Invitation ❤️</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{
+margin:0;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#ffd6e7,#fff2f7);
+overflow:hidden;
+}
+.card{
+width:92%;
+max-width:430px;
+background:#fff;
+padding:25px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.2);
+text-align:center;
+position:relative;
+z-index:2;
+}
+h1{color:#ff4081}
+input,select{
+width:100%;
+padding:12px;
+margin:10px 0;
+border-radius:10px;
+border:1px solid #ddd;
+font-size:16px;
+}
+.buttons{
+position:relative;
+height:220px;
+margin-top:15px;
+background:#fff8fb;
+border-radius:12px;
+overflow:hidden;
+}
+button{
+padding:15px 30px;
+font-size:20px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+transition:.2s;
+}
+#yes{
+background:#4CAF50;
+color:#fff;
+position:absolute;
+left:50%;
+top:20px;
+transform:translateX(-50%);
+z-index:2;
+}
+#no{
+background:#f44336;
+color:#fff;
+position:absolute;
+right:20px;
+top:120px;
+}
+#msg{
+margin-top:20px;
+font-size:22px;
+font-weight:bold;
+color:#ff1493;
+}
+footer{
+position:fixed;
+bottom:10px;
+width:100%;
+text-align:center;
+color:#fff;
+font-weight:bold;
+text-shadow:1px 1px 3px rgba(0,0,0,.4);
+}
+.heart{
+position:fixed;
+bottom:-30px;
+animation:float 6s linear forwards;
+}
+@keyframes float{
+to{transform:translateY(-120vh);opacity:0;}
+}
+
+input[type="date"]{
+    -webkit-appearance:none;
+    appearance:none;
+    width:100%;
+    min-height:48px;
+    font-size:18px;
+    padding:14px;
+    touch-action:manipulation;
+}
+input[type="date"]::-webkit-calendar-picker-indicator{
+    cursor:pointer;
+    transform:scale(1.4);
+}
+
+
+canvas#fx{
+position:fixed;
+inset:0;
+pointer-events:none;
+z-index:999;
+}
+
+</style>
+</head>
+<body>
+
+<div class="card">
+<h1>❤️ Hi Dixie Mei, Would you like to go on a date with me? ❤️</h1>
+
+<input type="date" id="date">
+
+<select id="place">
+<option value="">Choose our date</option>
+<option>☕ Coffee</option>
+<option>🍝 Dinner</option>
+<option>🎬 Movie</option>
+<option>🌅 Sunset Walk</option>
+<option>❤️ Anywhere With You</option>
+</select>
+
+<div class="buttons" id="arena">
+<button id="yes">YES ❤️</button>
+<button id="no">NO 😢</button>
+</div>
+
+<div id="msg"></div>
+</div>
+
+<footer>Developed with ❤️ by <b>Joseph Dayrit</b></footer>
+
+<script>
+const yes=document.getElementById("yes");
+const no=document.getElementById("no");
+const arena=document.getElementById("arena");
+let scale=1;
+
+function moveNo(){
+ const maxX=arena.clientWidth-no.offsetWidth-10;
+ const maxY=arena.clientHeight-no.offsetHeight-10;
+
+ no.style.left=Math.random()*maxX+"px";
+ no.style.top=Math.random()*maxY+"px";
+ no.style.right="auto";
+
+ scale+=0.08;
+ yes.style.transform="translateX(-50%) scale("+scale+")";
+}
+
+no.addEventListener("mouseenter",moveNo);
+no.addEventListener("touchstart",e=>{
+ e.preventDefault();
+ moveNo();
+});
+document.addEventListener("touchmove",e=>{
+ const t=e.touches[0];
+ const r=no.getBoundingClientRect();
+ if(t.clientX>r.left-70&&t.clientX<r.right+70&&
+    t.clientY>r.top-70&&t.clientY<r.bottom+70){
+      moveNo();
+ }
+},{passive:true});
+
+yes.onclick=()=>{
+ const d=document.getElementById("date").value;
+ const p=document.getElementById("place").value;
+ if(!d||!p){
+   alert("Please select a date and location first ❤️");
+   return;
+ }
+ document.getElementById("msg").innerHTML=
+ "🥰 Yay! It's a date!<br><br>📅 "+d+"<br>📍 "+p+"<br><br>Can't wait to see you ❤️";
+};
+
+setInterval(()=>{
+ const h=document.createElement("div");
+ h.className="heart";
+ h.innerHTML="❤️";
+ h.style.left=Math.random()*100+"vw";
+ h.style.fontSize=(20+Math.random()*20)+"px";
+ document.body.appendChild(h);
+ setTimeout(()=>h.remove(),6000);
+},500);
+
+// Improve date picker on mobile
+const dateInput=document.getElementById("date");
+dateInput.addEventListener("click",()=>dateInput.showPicker && dateInput.showPicker());
+dateInput.addEventListener("focus",()=>dateInput.showPicker && dateInput.showPicker());
+
+
+const canvas=document.createElement('canvas');
+canvas.id='fx';
+document.body.appendChild(canvas);
+const ctx=canvas.getContext('2d');
+
+function resizeCanvas(){
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize',resizeCanvas);
+
+function fireworks(){
+  const particles=[];
+  for(let i=0;i<220;i++){
+    const angle=Math.random()*Math.PI*2;
+    const speed=Math.random()*6+2;
+    particles.push({
+      x:canvas.width/2,
+      y:canvas.height/2,
+      dx:Math.cos(angle)*speed,
+      dy:Math.sin(angle)*speed,
+      life:90,
+      emoji:Math.random()>0.5?'❤️':'💖'
+    });
+  }
+
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+      p.x+=p.dx;
+      p.y+=p.dy;
+      p.dy+=0.02;
+      p.life--;
+      ctx.globalAlpha=Math.max(p.life/90,0);
+      ctx.font="24px serif";
+      ctx.fillText(p.emoji,p.x,p.y);
+    });
+    ctx.globalAlpha=1;
+    if(particles.some(p=>p.life>0)){
+      requestAnimationFrame(animate);
+    }else{
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+    }
+  }
+  animate();
+}
+
+const oldYes=yes.onclick;
+yes.onclick=()=>{
+  const d=document.getElementById("date").value;
+  const p=document.getElementById("place").value;
+  if(!d||!p){
+    alert("Please select a date and location first ❤️");
+    return;
+  }
+  fireworks();
+  document.getElementById("msg").innerHTML=
+  "🥰 Yay! It's a date!<br><br>📅 "+d+"<br>📍 "+p+"<br><br>Can't wait to see you ❤️";
+};
+
+</script>
+
+</body>
+</html>
